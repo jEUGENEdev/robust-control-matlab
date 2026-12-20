@@ -1,0 +1,33 @@
+name: MATLAB robust control
+on:
+  push:
+    paths:
+      - '*.m'
+      - '.github/workflows/matlab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: matlab-actions/setup-matlab@31e8a613854930ab264642ff7484d4461689f95c # v3
+        with:
+          release: R2024b
+          products: Control_System_Toolbox Robust_Control_Toolbox
+      - name: Run numerical synthesis and verify results
+        uses: matlab-actions/run-command@6ae2bf9f18a9a17cac2dea4f3b7c57b15ab36fde # v3
+        with:
+          command: verify_model
+      - name: Save plots and simulation data
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: matlab-results
+          path: results/
+          if-no-files-found: warn
+          retention-days: 7
